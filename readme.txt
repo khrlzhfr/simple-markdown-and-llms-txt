@@ -66,7 +66,7 @@ Skipped posts return 404 at their `.md` URL and are left out of llms.txt. Their 
 
 Empty fields are left out. `excerpt`, `featured_image`, `parent`, `status` (for anything that isn't published) and custom public taxonomies are added when they have a value.
 
-The body is the post's content converted to Markdown: paragraphs, headings, bulleted and numbered lists (nested ones too), links, bold and italic, images with captions, quotes, code and tables. Classes, styles and block editor comments are dropped, wrappers such as `div` and `span` are removed, and relative links are made absolute. Embedded videos become a link. Shortcodes are left as written.
+The body is the post's content converted to Markdown: paragraphs, headings, bulleted and numbered lists (nested ones too), links, bold and italic, images with captions, quotes, code and tables. Classes, styles and block editor comments are dropped, wrappers such as `div` and `span` are removed, and relative links are made absolute. A caption sits in italics on the line under its image. An image that links to a document, such as a PDF preview, becomes a link to that document, named after the file. Embedded videos become a link. Shortcodes are left as written.
 
 Password-protected posts return 403.
 

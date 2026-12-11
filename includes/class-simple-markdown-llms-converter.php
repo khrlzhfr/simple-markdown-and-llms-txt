@@ -74,13 +74,17 @@ final class Simple_Markdown_LLMS_Converter {
 	 * between block elements become paragraphs.
 	 *
 	 * @param DOMNode $parent Node.
+	 * @param string  $skip   Tag name of child elements to leave out.
 	 * @return string[]
 	 */
-	private function blocks( DOMNode $parent ) {
+	private function blocks( DOMNode $parent, $skip = '' ) {
 		$out    = [];
 		$inline = '';
 
 		foreach ( $parent->childNodes as $child ) {
+			if ( '' !== $skip && $child instanceof DOMElement && strtolower( $child->nodeName ) === $skip ) {
+				continue;
+			}
 			if ( $child instanceof DOMElement && in_array( strtolower( $child->nodeName ), self::BLOCKS, true ) ) {
 				$this->flush( $inline, $out );
 				foreach ( $this->block( $child ) as $block ) {
@@ -150,6 +154,9 @@ final class Simple_Markdown_LLMS_Converter {
 			case 'table':
 				return [ $this->table( $el ) ];
 
+			case 'figure':
+				return $this->figure( $el );
+
 			case 'figcaption':
 				$text = $this->one_line( $this->inline( $el ) );
 				return '' === $text ? [] : [ $this->wrap( $text, '*' ) ];
@@ -169,6 +176,36 @@ final class Simple_Markdown_LLMS_Converter {
 
 		// div, section, figure and other wrappers: keep what's inside.
 		return $this->blocks( $el );
+	}
+
+	/**
+	 * A figure: its content, then its caption in italics. Under an image, link or
+	 * embed the caption sits on the very next line; under anything longer (a
+	 * table, a quote) it is a paragraph of its own, so it can't be read as part of it.
+	 */
+	private function figure( DOMElement $figure ) {
+		$out     = $this->blocks( $figure, 'figcaption' );
+		$caption = [];
+		foreach ( $figure->childNodes as $child ) {
+			if ( $child instanceof DOMElement && 'figcaption' === strtolower( $child->nodeName ) ) {
+				$text = $this->one_line( $this->inline( $child ) );
+				if ( '' !== $text ) {
+					$caption[] = $this->wrap( $text, '*' );
+				}
+			}
+		}
+		if ( ! $caption ) {
+			return $out;
+		}
+
+		$caption = implode( ' ', $caption );
+		$last    = count( $out ) - 1;
+		if ( $last >= 0 && false === strpos( $out[ $last ], "\n" ) && preg_match( '/^(!?\[|<)/', $out[ $last ] ) ) {
+			$out[ $last ] .= "\n" . $caption;
+		} else {
+			$out[] = $caption;
+		}
+		return $out;
 	}
 
 	/** A bulleted or numbered list. */
@@ -457,6 +494,12 @@ final class Simple_Markdown_LLMS_Converter {
 		$url  = $this->url( $href );
 		$text = str_replace( "\x01", ' ', $m[2] );
 
+		// An image that links to a document (a PDF preview, say) is a link to that document.
+		$file = $this->linked_file( $a, $href );
+		if ( '' !== $file ) {
+			return $m[1] . '[' . $this->escape( $file ) . '](' . $url . ')' . $m[3];
+		}
+
 		if ( '' === $text ) {
 			return $m[1] . '<' . $url . '>' . $m[3];
 		}
@@ -467,6 +510,25 @@ final class Simple_Markdown_LLMS_Converter {
 		}
 
 		return $m[1] . '[' . $text . '](' . $url . ')' . $m[3];
+	}
+
+	/**
+	 * The file name a link points to, when the link holds nothing but an image
+	 * and points to a document and not to a page or another image.
+	 *
+	 * @return string File name, or an empty string.
+	 */
+	private function linked_file( DOMElement $a, $href ) {
+		if ( 1 !== $a->getElementsByTagName( 'img' )->length || '' !== trim( str_replace( "\xC2\xA0", ' ', $a->textContent ) ) ) {
+			return '';
+		}
+		$path = (string) wp_parse_url( $href, PHP_URL_PATH );
+		$name = rawurldecode( wp_basename( $path ) );
+		if ( ! preg_match( '/\.([A-Za-z0-9]{2,5})$/', $name, $m ) ) {
+			return '';
+		}
+		$not_documents = [ 'jpg', 'jpeg', 'png', 'gif', 'webp', 'avif', 'svg', 'bmp', 'ico', 'heic', 'html', 'htm', 'php', 'asp', 'aspx', 'jsp' ];
+		return in_array( strtolower( $m[1] ), $not_documents, true ) ? '' : $name;
 	}
 
 	private function image( DOMElement $img ) {
