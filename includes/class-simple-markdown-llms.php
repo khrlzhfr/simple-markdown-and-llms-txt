@@ -565,7 +565,7 @@ final class Simple_Markdown_LLMS {
 		static $enabled = null;
 		if ( null === $enabled ) {
 			$enabled = '' !== (string) get_option( 'permalink_structure' )
-				&& ! file_exists( ABSPATH . 'llms.txt' );
+				&& ! self::llms_txt_file_exists();
 
 			/**
 			 * Filter whether this plugin serves /llms.txt.
@@ -575,6 +575,20 @@ final class Simple_Markdown_LLMS {
 			$enabled = (bool) apply_filters( 'simple_markdown_llms_txt_enabled', $enabled );
 		}
 		return $enabled;
+	}
+
+	/**
+	 * Whether a real llms.txt file sits in the site's root folder, where /llms.txt
+	 * is served from. That folder is not always the WordPress folder: WordPress can
+	 * be installed in a subdirectory.
+	 *
+	 * @return bool
+	 */
+	public static function llms_txt_file_exists() {
+		if ( ! function_exists( 'get_home_path' ) ) {
+			require_once ABSPATH . 'wp-admin/includes/file.php';
+		}
+		return file_exists( get_home_path() . 'llms.txt' );
 	}
 
 	public static function llms_txt_url() {

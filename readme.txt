@@ -4,7 +4,7 @@ Tags: markdown, front matter, llms.txt, ai agents, content negotiation
 Requires at least: 5.7
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 2.1.0
+Stable tag: 2.1.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -126,6 +126,9 @@ Changes made outside the dashboard don't rebuild it. Click Refresh llms.txt unde
 
 == Changelog ==
 
+= 2.1.1 =
+* An existing llms.txt file is now looked for in the site's root folder, so it is found when WordPress is installed in a subdirectory.
+
 = 2.1.0 =
 * Renamed to khrlzhfr Simple Markdown and llms.txt. The folder and text domain are now `khrlzhfr-simple-markdown-and-llms-txt`. To switch a site, install this version, then delete the old copy: settings and data are kept.
 * If two copies are installed, only one runs and the Plugins screen says which. Deleting a copy no longer removes data another installed copy still uses.
@@ -158,6 +161,9 @@ Changes made outside the dashboard don't rebuild it. Click Refresh llms.txt unde
 * First release.
 
 == Upgrade Notice ==
+
+= 2.1.1 =
+Finds an existing llms.txt file when WordPress is installed in a subdirectory.
 
 = 2.1.0 =
 New name and folder. Install this version first, then delete the old copy; your settings and data are kept.

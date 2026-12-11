@@ -32,8 +32,8 @@ final class Simple_Markdown_LLMS_Admin {
 		if ( ! Simple_Markdown_LLMS::llms_txt_enabled() ) {
 			if ( '' === (string) get_option( 'permalink_structure' ) ) {
 				esc_html_e( 'Not served. This plugin publishes llms.txt only when pretty permalinks are on.', 'khrlzhfr-simple-markdown-and-llms-txt' );
-			} elseif ( file_exists( ABSPATH . 'llms.txt' ) ) {
-				esc_html_e( 'Not served by this plugin. There is already an llms.txt file in the WordPress folder.', 'khrlzhfr-simple-markdown-and-llms-txt' );
+			} elseif ( Simple_Markdown_LLMS::llms_txt_file_exists() ) {
+				esc_html_e( 'Not served by this plugin. There is already an llms.txt file in the site\'s root folder.', 'khrlzhfr-simple-markdown-and-llms-txt' );
 			} else {
 				esc_html_e( 'Turned off by the simple_markdown_llms_txt_enabled filter.', 'khrlzhfr-simple-markdown-and-llms-txt' );
 			}

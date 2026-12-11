@@ -1,6 +1,6 @@
 # khrlzhfr Simple Markdown and llms.txt
 
-By [Khairil Zhafri](https://khrlzh.fr). Version 2.1.0. Requires WordPress 5.7+ and PHP 7.4+. Folder and text domain: `khrlzhfr-simple-markdown-and-llms-txt`; main file `simple-markdown-and-llms-txt.php`. Formerly **Dot MD**.
+By [Khairil Zhafri](https://khrlzh.fr). Version 2.1.1. Requires WordPress 5.7+ and PHP 7.4+. Folder and text domain: `khrlzhfr-simple-markdown-and-llms-txt`; main file `simple-markdown-and-llms-txt.php`. Formerly **Dot MD**.
 
 Serve any post or page as Markdown with YAML front matter, and publish `/llms.txt`. There is nothing to set up.
 
@@ -36,6 +36,8 @@ Both are the same plugin. The GitHub copy also contains an updater (`includes/gi
 Deleting the plugin removes its stored text lengths and cached llms.txt from every site.
 
 ## Changelog
+
+**2.1.1** — An existing llms.txt file is now looked for in the site's root folder, so it is found when WordPress is installed in a subdirectory.
 
 **2.1.0** — Renamed to khrlzhfr Simple Markdown and llms.txt. The folder and text domain are now `khrlzhfr-simple-markdown-and-llms-txt`. To switch a site, install this version, then delete the old copy: settings and data are kept; If two copies are installed, only one runs and the Plugins screen says which. Deleting a copy no longer removes data another installed copy still uses.
 
