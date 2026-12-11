@@ -3,7 +3,7 @@
  * Plugin Name:       khrlzhfr Simple Markdown and llms.txt
  * Plugin URI:        https://github.com/khrlzhfr/simple-markdown-and-llms-txt
  * Description:       Serve any post or page as Markdown with YAML front matter. Add <code>.md</code> to a pretty permalink, add <code>format=md</code> to the query string, or request the page with <code>Accept: text/markdown</code>. Also publishes <code>/llms.txt</code>.
- * Version:           2.2.0
+ * Version:           2.2.1
  * Requires at least: 5.7
  * Requires PHP:      7.4
  * Author:            Khairil Zhafri
@@ -43,7 +43,7 @@ if ( defined( 'SIMPLE_MARKDOWN_LLMS_FILE' ) ) {
 }
 
 define( 'SIMPLE_MARKDOWN_LLMS_FILE', __FILE__ );
-define( 'SIMPLE_MARKDOWN_LLMS_VERSION', '2.2.0' );
+define( 'SIMPLE_MARKDOWN_LLMS_VERSION', '2.2.1' );
 
 require_once __DIR__ . '/includes/class-simple-markdown-llms-converter.php';
 require_once __DIR__ . '/includes/class-simple-markdown-llms.php';

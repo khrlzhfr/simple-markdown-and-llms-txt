@@ -1,6 +1,6 @@
 # khrlzhfr Simple Markdown and llms.txt
 
-By [Khairil Zhafri](https://khrlzh.fr). Version 2.2.0. Requires WordPress 5.7+ and PHP 7.4+. Folder and text domain: `khrlzhfr-simple-markdown-and-llms-txt`; main file `simple-markdown-and-llms-txt.php`. Formerly **Dot MD**.
+By [Khairil Zhafri](https://khrlzh.fr). Version 2.2.1. Requires WordPress 5.7+ and PHP 7.4+. Folder and text domain: `khrlzhfr-simple-markdown-and-llms-txt`; main file `simple-markdown-and-llms-txt.php`. Formerly **Dot MD**.
 
 Serve any post or page as Markdown with YAML front matter, and publish `/llms.txt`. There is nothing to set up.
 
@@ -36,6 +36,8 @@ Both are the same plugin. The GitHub copy also contains an updater (`includes/gi
 Deleting the plugin removes its stored text lengths and cached llms.txt from every site.
 
 ## Changelog
+
+**2.2.1** — A caption sits on the line directly under its image, link or embed. An image that links to a document, such as a PDF preview, becomes a link to that document, named after the file.
 
 **2.2.0** — The body is now real Markdown: paragraphs, headings, lists, links, bold and italic, images, quotes, code and tables are converted, and classes and styles are dropped. Relative links are made absolute. New filter `simple_markdown_llms_convert_html` (return false to keep the HTML as written).
 

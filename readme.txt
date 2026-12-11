@@ -4,7 +4,7 @@ Tags: markdown, front matter, llms.txt, ai agents, content negotiation
 Requires at least: 5.7
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 2.2.0
+Stable tag: 2.2.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -127,6 +127,10 @@ Changes made outside the dashboard don't rebuild it. Click Refresh llms.txt unde
 
 == Changelog ==
 
+= 2.2.1 =
+* A caption now sits on the line directly under its image, link or embed.
+* An image that links to a document, such as a PDF preview, becomes a link to that document, named after the file.
+
 = 2.2.0 =
 * The body is now real Markdown. Paragraphs, headings, lists, links, bold and italic, images, quotes, code and tables are converted, and classes and styles are dropped. Before, the content's HTML was passed through as written.
 * Relative links and image addresses are made absolute.
@@ -167,6 +171,9 @@ Changes made outside the dashboard don't rebuild it. Click Refresh llms.txt unde
 * First release.
 
 == Upgrade Notice ==
+
+= 2.2.1 =
+Tidier image captions, and PDF previews become links to the file.
 
 = 2.2.0 =
 Markdown pages now contain Markdown instead of the post's HTML.
