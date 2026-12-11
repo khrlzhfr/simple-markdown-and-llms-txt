@@ -440,24 +440,42 @@ final class Simple_Markdown_LLMS {
 	}
 
 	/**
-	 * Prepare post_content for Markdown output.
+	 * Turn post_content into Markdown.
 	 *
-	 * Block editor comment delimiters (<!-- wp:paragraph --> etc.) are removed;
-	 * everything else is passed through as written, since Markdown allows HTML.
+	 * Block editor comment delimiters (<!-- wp:paragraph --> etc.) are removed and
+	 * the HTML is converted: paragraphs, headings, lists, links, emphasis, images,
+	 * quotes, code and tables become Markdown, and classes and styles are dropped.
+	 * Classic editor content gets its paragraphs first, as it does on the site.
 	 *
 	 * @param WP_Post $post Post.
 	 * @return string
 	 */
 	public static function content( WP_Post $post ) {
-		$content = self::strip_block_comments( (string) $post->post_content );
+		$raw     = (string) $post->post_content;
+		$content = self::strip_block_comments( $raw );
 		$content = str_replace( [ "\r\n", "\r" ], "\n", $content );
+
+		/**
+		 * Filter whether the HTML is converted to Markdown. Return false to
+		 * pass the HTML through as written, as versions before 2.2.0 did.
+		 *
+		 * @param bool    $convert Default true.
+		 * @param WP_Post $post    The post.
+		 */
+		if ( apply_filters( 'simple_markdown_llms_convert_html', true, $post ) ) {
+			if ( ! has_blocks( $raw ) ) {
+				$content = wpautop( $content );
+			}
+			$content = Simple_Markdown_LLMS_Converter::convert( $content, (string) get_permalink( $post ) );
+		}
+
 		$content = preg_replace( "/\n{3,}/", "\n\n", $content );
 		$content = trim( $content );
 
 		/**
 		 * Filter the Markdown body.
 		 *
-		 * @param string  $content Cleaned post_content.
+		 * @param string  $content Markdown.
 		 * @param WP_Post $post    The post.
 		 */
 		return (string) apply_filters( 'simple_markdown_llms_content', $content, $post );

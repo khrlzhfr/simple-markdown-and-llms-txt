@@ -4,7 +4,7 @@ Tags: markdown, front matter, llms.txt, ai agents, content negotiation
 Requires at least: 5.7
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 2.1.1
+Stable tag: 2.2.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -66,7 +66,7 @@ Skipped posts return 404 at their `.md` URL and are left out of llms.txt. Their 
 
 Empty fields are left out. `excerpt`, `featured_image`, `parent`, `status` (for anything that isn't published) and custom public taxonomies are added when they have a value.
 
-The body is the raw `post_content`. Block editor comments (`<!-- wp:paragraph -->`) are removed, and any HTML is kept as written, because Markdown allows HTML.
+The body is the post's content converted to Markdown: paragraphs, headings, bulleted and numbered lists (nested ones too), links, bold and italic, images with captions, quotes, code and tables. Classes, styles and block editor comments are dropped, wrappers such as `div` and `span` are removed, and relative links are made absolute. Embedded videos become a link. Shortcodes are left as written.
 
 Password-protected posts return 403.
 
@@ -76,7 +76,8 @@ Password-protected posts return 403.
 * `simple_markdown_llms_page_builder` (string|false, WP_Post) — change page builder detection; return false to use post_content anyway
 * `simple_markdown_llms_enabled` (bool, WP_Post) — final say on whether a post gets a Markdown version
 * `simple_markdown_llms_front_matter` (array, WP_Post) — add, remove or change fields
-* `simple_markdown_llms_content` (string, WP_Post) — change the body, e.g. to convert HTML to Markdown
+* `simple_markdown_llms_convert_html` (bool, WP_Post) — return false to keep the content's HTML as written
+* `simple_markdown_llms_content` (string, WP_Post) — change the Markdown body
 * `simple_markdown_llms_output` (string, WP_Post) — change the whole document
 * `simple_markdown_llms_negotiation` (bool) — turn `Accept: text/markdown` handling off
 * `simple_markdown_llms_txt_enabled` (bool) — turn /llms.txt off
@@ -126,6 +127,11 @@ Changes made outside the dashboard don't rebuild it. Click Refresh llms.txt unde
 
 == Changelog ==
 
+= 2.2.0 =
+* The body is now real Markdown. Paragraphs, headings, lists, links, bold and italic, images, quotes, code and tables are converted, and classes and styles are dropped. Before, the content's HTML was passed through as written.
+* Relative links and image addresses are made absolute.
+* New filter `simple_markdown_llms_convert_html` to keep the HTML as before.
+
 = 2.1.1 =
 * An existing llms.txt file is now looked for in the site's root folder, so it is found when WordPress is installed in a subdirectory.
 
@@ -161,6 +167,9 @@ Changes made outside the dashboard don't rebuild it. Click Refresh llms.txt unde
 * First release.
 
 == Upgrade Notice ==
+
+= 2.2.0 =
+Markdown pages now contain Markdown instead of the post's HTML.
 
 = 2.1.1 =
 Finds an existing llms.txt file when WordPress is installed in a subdirectory.
