@@ -4,7 +4,7 @@ Tags: markdown, front matter, llms.txt, ai agents, content negotiation
 Requires at least: 5.7
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 2.2.2
+Stable tag: 2.3.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -26,7 +26,7 @@ The static front page, drafts and previews use `format=md`.
 **How AI agents find it**
 
 * Every page with a Markdown version gets `<link rel="alternate" type="text/markdown">` in its `<head>` and the same link as an HTTP `Link:` header.
-* `/llms.txt` lists your Markdown pages grouped by post type, following the llmstxt.org proposal. Pages point to it with `rel="describedby"`.
+* `/llms.txt` lists your Markdown pages grouped by post type, following the llmstxt.org proposal. Each link has a short description: the post's excerpt, or else its first sentence. It's served as `text/plain`, as llms.txt validators expect. Pages point to it with `rel="describedby"`.
 
 **Keeping llms.txt up to date**
 
@@ -82,6 +82,7 @@ Password-protected posts return 403.
 * `simple_markdown_llms_negotiation` (bool) — turn `Accept: text/markdown` handling off
 * `simple_markdown_llms_txt_enabled` (bool) — turn /llms.txt off
 * `simple_markdown_llms_txt_limit` (int) — entries per post type in llms.txt, default 100
+* `simple_markdown_llms_txt_description` (string, WP_Post) — change or remove the description after a link in llms.txt
 * `simple_markdown_llms_txt_output` (string) — change the llms.txt document
 
 Example: lower the minimum to 50 characters.
@@ -115,7 +116,7 @@ Markdown responses sent via `Accept: text/markdown` set `DONOTCACHEPAGE` and no-
 
 = I already have an llms.txt =
 
-If there's an `llms.txt` file in the WordPress root, the plugin leaves it alone and doesn't serve its own. If another plugin generates one dynamically, turn this plugin's off with `add_filter( 'simple_markdown_llms_txt_enabled', '__return_false' );`.
+If there's an `llms.txt` file in the site's root folder, the plugin leaves it alone and doesn't serve its own. If another plugin generates one dynamically, turn this plugin's off with `add_filter( 'simple_markdown_llms_txt_enabled', '__return_false' );`.
 
 = Does this slow down my site? =
 
@@ -126,6 +127,11 @@ No. Markdown is only built when someone asks for it. On a normal page view the p
 Changes made outside the dashboard don't rebuild it. Click Refresh llms.txt under Settings → Reading, or wait for the 12-hour cache to expire.
 
 == Changelog ==
+
+= 2.3.0 =
+* Every link in llms.txt now has a short description: the post's excerpt, or else its first sentence (about 160 characters at most).
+* llms.txt is served as `text/plain`, as llms.txt validators expect. Markdown copies of posts are still `text/markdown`.
+* New filter `simple_markdown_llms_txt_description`.
 
 = 2.2.2 =
 * Every value read from the request (headers, nonces, post IDs, the request path) is now unslashed and sanitized before use.
@@ -174,6 +180,9 @@ Changes made outside the dashboard don't rebuild it. Click Refresh llms.txt unde
 * First release.
 
 == Upgrade Notice ==
+
+= 2.3.0 =
+llms.txt gets a description for every link and is served as text/plain.
 
 = 2.2.2 =
 Stricter handling of request input.

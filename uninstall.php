@@ -30,6 +30,7 @@ if ( simple_markdown_llms_other_copy_installed() ) {
 function simple_markdown_llms_uninstall_site() {
 	delete_post_meta_by_key( '_simple_markdown_llms_text_length' );
 	delete_transient( 'simple_markdown_llms_txt_cache' );
+	delete_transient( 'simple_markdown_llms_txt_cache_v2' );
 }
 
 /** Cleans up every site on a network, or the single site. */

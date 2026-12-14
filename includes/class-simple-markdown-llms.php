@@ -9,7 +9,7 @@ defined( 'ABSPATH' ) || exit;
 
 final class Simple_Markdown_LLMS {
 
-	const LLMS_TRANSIENT = 'simple_markdown_llms_txt_cache';
+	const LLMS_TRANSIENT = 'simple_markdown_llms_txt_cache_v2';
 	const META_LENGTH    = '_simple_markdown_llms_text_length';
 
 	/** @var bool Whether the current request came in with a .md suffix. */
@@ -616,7 +616,8 @@ final class Simple_Markdown_LLMS {
 
 	private static function serve_llms_txt() {
 		status_header( 200 );
-		header( 'Content-Type: text/markdown; charset=' . get_option( 'blog_charset' ) );
+		// text/plain, as llms.txt validators expect; the Markdown copies of posts stay text/markdown.
+		header( 'Content-Type: text/plain; charset=' . get_option( 'blog_charset' ) );
 		header( 'X-Content-Type-Options: nosniff' );
 		echo self::llms_txt(); // phpcs:ignore WordPress.Security.EscapeOutput -- Plain-text Markdown response.
 		exit;
@@ -627,6 +628,49 @@ final class Simple_Markdown_LLMS {
 	 *
 	 * @return string
 	 */
+	/**
+	 * The short description after a post's link in llms.txt: its excerpt if it
+	 * has one, otherwise the opening of its text, kept to one sentence or about
+	 * 160 characters.
+	 *
+	 * @param WP_Post $post Post.
+	 * @return string
+	 */
+	public static function llms_txt_description( WP_Post $post ) {
+		$text = '' !== trim( $post->post_excerpt ) ? $post->post_excerpt : strip_shortcodes( self::strip_block_comments( (string) $post->post_content ) );
+		// Space between blocks and paragraphs, so their words don't run together.
+		$text = preg_replace( '#</(p|h[1-6]|li|div|figcaption|td|th|blockquote)>|<br\s*/?>#i', ' ', (string) $text );
+		// Leave out image and video captions, which rarely say what a post is about.
+		$text = preg_replace( '#<figure\b.*?</figure>#is', ' ', $text );
+		$text = html_entity_decode( wp_strip_all_tags( $text ), ENT_QUOTES | ENT_HTML5, 'UTF-8' );
+		$text = trim( (string) preg_replace( '/\s+/u', ' ', $text ) );
+
+		$max = 160;
+		if ( '' !== $text && self::str_length( $text ) > $max ) {
+			// The first sentence, when it fits.
+			if ( preg_match( '/^.{20,' . $max . '}?(?:[.!?](?=\s|$)|[\x{3002}\x{FF01}\x{FF1F}])/u', $text, $m ) ) {
+				$text = $m[0];
+			} else {
+				$cut  = function_exists( 'mb_substr' ) ? mb_substr( $text, 0, $max, 'UTF-8' ) : substr( $text, 0, $max );
+				$word = preg_replace( '/\s+\S*$/u', '', $cut );
+				$text = rtrim( self::str_length( $word ) > $max / 2 ? $word : $cut, " ,;:-\u{2013}\u{2014}" ) . "\u{2026}";
+			}
+		}
+
+		/**
+		 * Filter the description after a post's link in llms.txt. Return an
+		 * empty string for none.
+		 *
+		 * @param string  $text Description.
+		 * @param WP_Post $post The post.
+		 */
+		return trim( (string) apply_filters( 'simple_markdown_llms_txt_description', $text, $post ) );
+	}
+
+	private static function str_length( $text ) {
+		return function_exists( 'mb_strlen' ) ? mb_strlen( $text, 'UTF-8' ) : strlen( $text );
+	}
+
 	public static function llms_txt() {
 		$cached = get_transient( self::LLMS_TRANSIENT );
 		if ( is_array( $cached ) && isset( $cached['body'] ) ) {
@@ -672,7 +716,7 @@ final class Simple_Markdown_LLMS {
 				}
 				$title = str_replace( [ '[', ']' ], [ '\[', '\]' ], wp_specialchars_decode( $post->post_title, ENT_QUOTES ) );
 				$line  = '- [' . ( '' !== $title ? $title : '#' . $post->ID ) . '](' . simple_markdown_llms_get_url( $post ) . ')';
-				$note  = trim( (string) preg_replace( '/\s+/u', ' ', wp_strip_all_tags( $post->post_excerpt ) ) );
+				$note  = self::llms_txt_description( $post );
 				if ( '' !== $note ) {
 					$line .= ': ' . $note;
 				}
