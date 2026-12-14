@@ -87,7 +87,7 @@ final class Simple_Markdown_LLMS_Admin {
 	public static function refresh_notice() {
 		$screen = function_exists( 'get_current_screen' ) ? get_current_screen() : null;
 		// Display-only flag set by handle_refresh(), which checked the nonce.
-		if ( empty( $_GET['simple-markdown-llms-refreshed'] ) || ! $screen || 'options-reading' !== $screen->id ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+		if ( ! isset( $_GET['simple-markdown-llms-refreshed'] ) || '1' !== sanitize_key( wp_unslash( $_GET['simple-markdown-llms-refreshed'] ) ) || ! $screen || 'options-reading' !== $screen->id ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended
 			return;
 		}
 		echo '<div class="notice notice-success is-dismissible"><p>' . esc_html__( 'llms.txt has been rebuilt.', 'khrlzhfr-simple-markdown-and-llms-txt' ) . '</p></div>';

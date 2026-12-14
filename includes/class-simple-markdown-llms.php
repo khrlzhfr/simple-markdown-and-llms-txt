@@ -61,7 +61,8 @@ final class Simple_Markdown_LLMS {
 			return $do_parse;
 		}
 
-		$uri  = $_SERVER['REQUEST_URI']; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput
+		// The request path, unslashed and limited to characters valid in a URL.
+		$uri  = (string) filter_var( wp_unslash( $_SERVER['REQUEST_URI'] ), FILTER_SANITIZE_URL );
 		$path = strtok( $uri, '?' );
 
 		if ( strtolower( $path ) === self::home_path() . '/llms.txt' && self::llms_txt_enabled() ) {
@@ -71,8 +72,8 @@ final class Simple_Markdown_LLMS {
 		$stripped = self::strip_md_suffix( $uri, '/' === substr( $structure, -1 ) );
 		if ( null !== $stripped ) {
 			self::$md_suffix        = true;
-			self::$original_uri     = $uri;
-			$_SERVER['REQUEST_URI'] = $stripped;
+			self::$original_uri     = wp_slash( $uri );
+			$_SERVER['REQUEST_URI'] = wp_slash( $stripped );
 		}
 
 		return $do_parse;
@@ -142,7 +143,7 @@ final class Simple_Markdown_LLMS {
 		if ( self::negotiation_enabled() ) {
 			header( 'Vary: Accept', false );
 
-			$accept = isset( $_SERVER['HTTP_ACCEPT'] ) ? (string) $_SERVER['HTTP_ACCEPT'] : ''; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput
+			$accept = isset( $_SERVER['HTTP_ACCEPT'] ) ? sanitize_text_field( wp_unslash( $_SERVER['HTTP_ACCEPT'] ) ) : '';
 			if ( self::prefers_markdown( $accept ) ) {
 				// Stop page-cache plugins from storing Markdown under the HTML URL.
 				if ( ! defined( 'DONOTCACHEPAGE' ) ) {
@@ -747,20 +748,22 @@ final class Simple_Markdown_LLMS {
 			return [];
 		}
 
-		// phpcs:disable WordPress.Security.NonceVerification, WordPress.Security.ValidatedSanitizedInput
+		// Read-only: these requests only tell us which posts changed so llms.txt can be rebuilt.
+		// WordPress checks the nonce of each one itself before it saves or deletes anything.
+		// phpcs:disable WordPress.Security.NonceVerification
 		if ( wp_doing_ajax() ) {
-			if ( isset( $_POST['action'] ) && 'inline-save' === $_POST['action'] && isset( $_POST['post_ID'] ) ) {
-				return [ (int) $_POST['post_ID'] ];
+			if ( isset( $_POST['action'], $_POST['post_ID'] ) && 'inline-save' === sanitize_key( wp_unslash( $_POST['action'] ) ) ) {
+				return [ absint( wp_unslash( $_POST['post_ID'] ) ) ];
 			}
 			return [];
 		}
 
 		if ( 'post.php' === $pagenow || 'post-new.php' === $pagenow ) {
 			if ( isset( $_POST['post_ID'] ) ) {
-				return [ (int) $_POST['post_ID'] ];
+				return [ absint( wp_unslash( $_POST['post_ID'] ) ) ];
 			}
 			if ( isset( $_GET['post'] ) && ! is_array( $_GET['post'] ) ) {
-				return [ (int) $_GET['post'] ];
+				return [ absint( wp_unslash( $_GET['post'] ) ) ];
 			}
 			return [];
 		}
@@ -770,7 +773,7 @@ final class Simple_Markdown_LLMS {
 				return [ '*' ];
 			}
 			if ( isset( $_REQUEST['post'] ) ) {
-				return array_map( 'intval', (array) $_REQUEST['post'] );
+				return array_map( 'absint', (array) wp_unslash( $_REQUEST['post'] ) );
 			}
 		}
 		// phpcs:enable
@@ -797,9 +800,13 @@ final class Simple_Markdown_LLMS {
 		if ( function_exists( 'rest_get_authenticated_app_password' ) && rest_get_authenticated_app_password() ) {
 			return;
 		}
-		// phpcs:ignore WordPress.Security.ValidatedSanitizedInput, WordPress.Security.NonceVerification
-		$nonce = isset( $_SERVER['HTTP_X_WP_NONCE'] ) ? $_SERVER['HTTP_X_WP_NONCE'] : ( isset( $_REQUEST['_wpnonce'] ) ? $_REQUEST['_wpnonce'] : '' );
-		if ( ! is_string( $nonce ) || '' === $nonce || false === wp_verify_nonce( $nonce, 'wp_rest' ) ) {
+		$nonce = '';
+		if ( isset( $_SERVER['HTTP_X_WP_NONCE'] ) ) {
+			$nonce = sanitize_text_field( wp_unslash( $_SERVER['HTTP_X_WP_NONCE'] ) );
+		} elseif ( isset( $_REQUEST['_wpnonce'] ) && is_string( $_REQUEST['_wpnonce'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- this is the nonce being checked.
+			$nonce = sanitize_text_field( wp_unslash( $_REQUEST['_wpnonce'] ) ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+		}
+		if ( '' === $nonce || false === wp_verify_nonce( $nonce, 'wp_rest' ) ) {
 			return;
 		}
 		$referer = wp_get_raw_referer();
